@@ -35,6 +35,8 @@ window.AZAKI_EVENTS = [
     capacity: 24,
     sold: 9,
     image: "assets/img/venue.jpg",
+    // Flyer statt Foto (wird als Gestaltung angezeigt, siehe .poster in style.css)
+    poster: { vol: "Vol. 1", tagline: ["Seasonal menu in four courses", "long table, candlelight", "and people you have yet to meet."] },
     tags: ["food", "culture"],
     teaser: "Ein langer Tisch, vier Gänge und Menschen, die du noch nicht kennst – aber kennenlernen solltest.",
     description: [
@@ -105,7 +107,8 @@ window.AZAKI_EVENTS = [
     priceNote: "inkl. Popcorn & Drink",
     capacity: 30,
     sold: 26,
-    image: "assets/img/vibe-01.jpg",
+    image: "assets/img/movie-night.jpg",
+    imagePos: "50% 72%",
     tags: ["movies", "culture"],
     teaser: "Ein Film, Kissen auf dem Boden und danach ein langes Gespräch über Farben, Musik und Sehnsucht.",
     description: [
