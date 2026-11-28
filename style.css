@@ -599,3 +599,4 @@ section h2 { font-size: clamp(32px, 4vw, 58px); }
 #events .ev-arrow { background: rgba(255,255,255,.9); }
 #events .ev-arrow:hover:not(:disabled) { background: var(--ink); }
 #events .ev-arrow:disabled { opacity: .45; }
+.community-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px 26px; }
