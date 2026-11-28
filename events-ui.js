@@ -57,6 +57,24 @@
     el.innerHTML = list.length ? list.map(card).join('') : empty;
     el.classList.toggle('is-empty', !list.length);
   });
+  // Pfeile für horizontale Event-Reihen
+  document.querySelectorAll('.ev-scroll').forEach((row) => {
+    const btns = row.closest('section')?.querySelectorAll('.ev-arrow') || [];
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth - 2;
+      btns.forEach((b) => { b.disabled = b.dataset.dir === '-1' ? row.scrollLeft <= 2 : row.scrollLeft >= max; });
+      btns[0]?.parentElement && (btns[0].parentElement.hidden = max <= 0);
+    };
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const card = row.querySelector('.ev-card');
+      const step = card ? card.offsetWidth + parseFloat(getComputedStyle(row).columnGap || 16) : row.clientWidth;
+      row.scrollBy({ left: step * Number(b.dataset.dir) });
+    }));
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+
   document.querySelectorAll('[data-past-events]').forEach((el) => {
     const sec = el.closest('section');
     if (!past.length) { if (sec) sec.hidden = true; return; }
