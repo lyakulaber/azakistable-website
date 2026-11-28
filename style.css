@@ -558,3 +558,32 @@ section h2 { font-size: clamp(32px, 4vw, 58px); }
   .ev-scroll { grid-template-columns: none; grid-auto-columns: 84%; gap: 12px; }
   .ev-head-right { width: 100%; justify-content: space-between; }
 }
+
+/* ---------- Flyer (Event mit poster: {...}) ---------- */
+.poster { --red: #9b1c1f; --paper: #efe7d1; position: absolute; inset: 0; display: grid; place-items: center; background: #5e0f12 radial-gradient(ellipse at 50% 40%, #7a1418, #4a0b0e 75%); container-type: size; overflow: hidden; }
+.poster-paper { width: min(62cqw, 70cqh * .72); aspect-ratio: 3 / 4.1; background: var(--paper) linear-gradient(180deg, rgba(0,0,0,0) 54%, rgba(0,0,0,.05) 55%, rgba(0,0,0,0) 56.5%); color: var(--red); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 7% 7% 6%; text-align: center; transform: rotate(-2deg); box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,.35); transition: transform 1s var(--ease); container-type: inline-size; }
+.ev-card:hover .poster-paper { transform: rotate(0deg) scale(1.03); }
+.poster-brand { font: 600 6.5cqw/1 var(--sans); letter-spacing: -0.04em; }
+.poster-title { font: 500 12.5cqw/0.98 "Playfair Display", var(--serif); text-transform: uppercase; letter-spacing: -0.01em; }
+.poster-rule { display: flex; align-items: center; gap: 4cqw; width: 100%; }
+.poster-rule i { flex: 1; height: max(1px, .5cqw); background: currentColor; }
+.poster-rule em, .poster-mid em, .poster-tag, .poster-foot { font-family: "Pinyon Script", cursive; font-style: normal; }
+.poster-rule em { font-size: 8.5cqw; line-height: 1; }
+.poster-mid { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 3cqw; }
+.poster-mid > small { font: 500 3.6cqw/1.45 var(--sans); letter-spacing: .02em; }
+.poster-mid > span { display: flex; flex-direction: column; align-items: center; }
+.poster-mid .at { font: 500 2.8cqw/1 var(--sans); letter-spacing: .1em; }
+.poster-mid b { font: 400 10cqw/1.05 "Pinyon Script", cursive; white-space: nowrap; }
+.poster-mid em { font-size: 6.5cqw; line-height: 1; }
+.poster-tag { font-size: 5cqw; line-height: 1.25; }
+.poster-foot { font-size: 5.2cqw; line-height: 1; }
+.evd-img.has-poster { aspect-ratio: 16 / 11; }
+.poster-paper { width: min(80cqw, 86cqh * .73); padding: 6% 7% 5.5%; }
+.poster-title { font-size: 14.5cqw; font-weight: 600; }
+.poster-brand { font-size: 7cqw; font-weight: 700; }
+.poster-mid > small { font-size: 4.2cqw; font-weight: 700; }
+.poster-mid b { font-size: 12cqw; }
+.poster-mid em { font-size: 7.5cqw; }
+.poster-tag { font-size: 6cqw; }
+.poster-foot { font-size: 6.4cqw; }
+.poster-rule em { font-size: 10cqw; }
