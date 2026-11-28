@@ -30,10 +30,28 @@
     check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   };
 
+  // Bild oder gestalteter Flyer (e.poster)
+  function media(e) {
+    if (e.poster) {
+      const p = e.poster;
+      const [place, city] = (e.location || '').split(' in ');
+      const day = d(e) ? `${fmt(e, { weekday: 'short' }).replace('.', '').toUpperCase()}.<br>${d(e).getDate()} ${fmt(e, { month: 'short' }).replace('.', '').toUpperCase()}.<br>${d(e).getFullYear()}${e.start ? `<br>${e.start}${e.end ? '–' + e.end : ''}` : ''}` : '';
+      return `<div class="poster" role="img" aria-label="Flyer: ${esc(e.title)}"><div class="poster-paper">
+        <span class="poster-brand">azakï’s table</span>
+        <span class="poster-title">${esc(e.title)}</span>
+        <span class="poster-rule"><i></i><em>${esc(p.vol || '')}</em><i></i></span>
+        <span class="poster-mid"><small>${day}</small><span><small class="at">AT</small><b>${esc(place || '')}</b><em>${esc(city || '')}</em></span><small>${day}</small></span>
+        ${(p.tagline || []).length ? `<span class="poster-tag">${p.tagline.map(esc).join('<br>')}</span>` : ''}
+        <span class="poster-foot">Reserve your place at the table</span>
+      </div></div>`;
+    }
+    return `<img src="${esc(e.image || 'assets/img/linen-hd.jpg')}" alt="" loading="lazy"${e.imagePos ? ` style="object-position:${esc(e.imagePos)}"` : ''}>`;
+  }
+
   function card(e) {
     const s = status(e);
     return `<a class="ev-card" href="event.html?id=${encodeURIComponent(e.id)}">
-      <figure class="ev-img"><img src="${esc(e.image || 'assets/img/linen-hd.jpg')}" alt="" loading="lazy">
+      <figure class="ev-img">${media(e)}
         <span class="ev-date"><b>${d(e) ? d(e).getDate() : '–'}</b>${d(e) ? fmt(e, { month: 'short' }).replace('.', '') : ''}</span>
         ${e.sample ? '<span class="ev-sample">Beispiel</span>' : ''}
       </figure>
@@ -112,7 +130,7 @@
       <a class="back-link" href="events.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Alle Events</a>
       <div class="evd-grid">
         <div class="evd-main">
-          <figure class="evd-img"><img src="${esc(e.image || 'assets/img/linen-hd.jpg')}" alt="">${e.sample ? '<span class="ev-sample">Beispiel-Event</span>' : ''}</figure>
+          <figure class="evd-img">${media(e)}${e.sample ? '<span class="ev-sample">Beispiel-Event</span>' : ''}</figure>
           <span class="eyebrow">${esc(e.type || 'Event')}</span>
           <h1>${esc(e.title)}</h1>
           ${(e.tags || []).length ? `<p class="evd-tags">${e.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
