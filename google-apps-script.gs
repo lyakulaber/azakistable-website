@@ -10,12 +10,13 @@
  *    Ausführen als: Ich · Zugriff: Jeder → Bereitstellen → URL (endet auf /exec) kopieren.
  * 5. Die URL kommt in config.js der Landingpage und ins Management-Tool (Community → Anmeldungen abrufen).
  *
- * POST (Landingpage)  → neue Zeile im Blatt "Anmeldungen" (doppelte E-Mails werden ignoriert)
+ * POST (Website)      → neue Zeile im Blatt "Anmeldungen". Kommt eine E-Mail erneut (z. B. Warteliste für ein
+ *                        weiteres Format), werden Interessen, Quelle und Warteliste in der bestehenden Zeile ergänzt.
  * GET ?token=…        → alle Anmeldungen als JSON (nur mit richtigem TOKEN)
  */
 
 const SHEET_NAME = 'Anmeldungen';
-const HEADER = ['Zeit', 'Vorname', 'E-Mail', 'Interessen', 'Einwilligung', 'Quelle'];
+const HEADER = ['Zeit', 'Vorname', 'E-Mail', 'Interessen', 'Einwilligung', 'Quelle', 'Warteliste'];
 
 function doPost(e) {
   const p = (e && e.parameter) || {};
@@ -29,8 +30,21 @@ function doPost(e) {
     const sh = sheet_();
     const last = sh.getLastRow();
     const known = last > 1 ? sh.getRange(2, 3, last - 1, 1).getValues().map((r) => String(r[0]).toLowerCase()) : [];
-    if (known.indexOf(email.toLowerCase()) === -1) {
-      sh.appendRow([new Date(), clean_(p.name), clean_(email), clean_(p.interests), 'ja', clean_(p.source || 'landingpage')]);
+    const idx = known.indexOf(email.toLowerCase());
+    if (idx === -1) {
+      sh.appendRow([new Date(), clean_(p.name), clean_(email), clean_(p.interests), 'ja', clean_(p.source || 'website'), clean_(p.waitlist)]);
+    } else {
+      // bestehende Person: Interessen, Quelle und Warteliste zusammenführen, damit nichts verloren geht
+      const row = idx + 2;
+      const merge = (col, add) => {
+        const cur = String(sh.getRange(row, col).getValue() || '');
+        const all = cur.split(',').concat(String(add || '').split(',')).map((x) => x.trim()).filter(Boolean);
+        sh.getRange(row, col).setValue(clean_(all.filter((x, i) => all.indexOf(x) === i).join(', ')));
+      };
+      merge(4, p.interests);
+      merge(6, p.source);
+      merge(7, p.waitlist);
+      if (p.name && !sh.getRange(row, 2).getValue()) sh.getRange(row, 2).setValue(clean_(p.name));
     }
   } finally {
     lock.releaseLock();
@@ -52,6 +66,7 @@ function doGet(e) {
       email: String(r[2] || ''),
       interests: String(r[3] || ''),
       source: String(r[5] || ''),
+      waitlist: String(r[6] || ''),
     })),
   });
 }
