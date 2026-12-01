@@ -597,3 +597,27 @@ section h2 { font-size: clamp(32px, 4vw, 58px); }
 .about-meaning h2 { max-width: 14em; }
 .plan-when { display: block; font-size: 13px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; color: var(--green-deep); margin-bottom: 8px; }
 .plans .step-no { margin-bottom: 28px; }
+
+/* ---------- Formate mit Warteliste ---------- */
+.formats-sec { max-width: 1320px; }
+.formats-sec.on-grey, .more-events + .formats-sec { background: var(--paper); }
+.formats-intro { margin: 14px 0 0; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; color: #3a3a37; max-width: 30em; }
+.formats-sec .events-head { align-items: flex-end; }
+.formats-sec button.more-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 500; color: inherit; cursor: pointer; }
+.formats-sec .ev-arrow { background: var(--grey); }
+.ev-card.is-format { color: var(--ink); }
+.ev-card.is-format a { text-decoration: none; color: inherit; }
+.ev-card.is-format h3 a::after { content: ""; }
+.ev-cover { display: block; }
+.ev-status.wl { background: var(--grey); color: var(--green-deep); }
+.ev-wl-btn { margin-top: 16px; width: 100%; }
+.wl-form { display: flex; flex-direction: column; gap: 18px; }
+.wl-form .btn-dark { align-self: flex-end; margin-top: 4px; }
+.wl-form .form-msg { text-align: right; }
+.wl-form .form-msg:empty { display: none; }
+.wl-form.done .form-fields, .wl-form.done .interests, .wl-form.done .consent, .wl-form.done .btn { display: none; }
+.wl-form.done .form-msg { font-family: var(--serif); font-size: 24px; line-height: 1.3; letter-spacing: -0.02em; color: var(--ink); text-align: center; padding: 12px 0; animation: rise .9s var(--ease) both; }
+@media (max-width: 560px) { .wl-form .btn-dark { align-self: stretch; } .wl-form .form-msg { text-align: left; } }
+.formats-sec.on-grey { max-width: none; background: var(--grey); }
+.formats-sec.on-grey > * { max-width: 1320px; margin-left: auto; margin-right: auto; }
+.formats-sec.on-grey .ev-arrow { background: var(--white); }
