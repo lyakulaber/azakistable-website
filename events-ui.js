@@ -99,9 +99,149 @@
     el.innerHTML = past.map(card).join('');
   });
 
+  // ---------- Formate mit Warteliste ----------
+  const formats = window.AZAKI_FORMATS || [];
+  const cfg = window.AZAKI_CONFIG || {};
+
+  function formatCard(f) {
+    const href = `event.html?id=${encodeURIComponent(f.id)}`;
+    return `<article class="ev-card is-format">
+      <a class="ev-cover" href="${href}" tabindex="-1" aria-hidden="true"><figure class="ev-img">${media(f)}</figure></a>
+      <div class="ev-body">
+        <div class="ev-meta"><span>${esc(f.type || 'Format')}</span><span class="ev-status wl">Termin folgt</span></div>
+        <h3><a href="${href}">${esc(f.title)}</a></h3>
+        <p class="serif">${esc(f.teaser || '')}</p>
+        <div class="ev-foot"><span>${esc(f.rhythm || '')}</span><span class="ev-price">${esc(f.priceHint || '')}</span></div>
+        <button class="btn btn-dark ev-wl-btn" data-waitlist="${esc(f.id)}">Auf die Warteliste</button>
+      </div>
+    </article>`;
+  }
+  document.querySelectorAll('[data-formats]').forEach((el) => {
+    const cur = new URLSearchParams(location.search).get('id');
+    const list = formats.filter((f) => !('excludeCurrent' in el.dataset) || f.id !== cur);
+    if (!list.length) { el.closest('section').hidden = true; return; }
+    el.innerHTML = list.map(formatCard).join('');
+  });
+
+  // Warteliste-Dialog (wird auf jeder Seite eingefügt)
+  if (formats.length) {
+    document.body.insertAdjacentHTML('beforeend', `
+      <dialog class="modal" id="waitlistDialog" aria-labelledby="wlTitle">
+        <button class="modal-close" data-wl-close aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <img class="modal-logo" src="assets/logo.png" alt="">
+        <h2 id="wlTitle">Auf die Warteliste</h2>
+        <p class="serif">Sag uns, worauf du Lust hast. Sobald es Termine gibt, bekommst du als Erste:r Bescheid – und die beliebtesten Formate planen wir zuerst.</p>
+        <form class="wl-form" novalidate>
+          <div class="form-fields">
+            <label class="field"><span>Vorname</span><input type="text" name="name" autocomplete="given-name" placeholder="Dein Vorname"></label>
+            <label class="field"><span>E-Mail *</span><input type="email" name="email" autocomplete="email" placeholder="name@beispiel.de" required></label>
+          </div>
+          <fieldset class="interests">
+            <legend>Welche Formate interessieren dich? *</legend>
+            ${formats.map((f) => `<label><input type="checkbox" name="formats" value="${esc(f.title)}" data-id="${esc(f.id)}"><span>${esc(f.title)}</span></label>`).join('')}
+          </fieldset>
+          <label class="consent">
+            <input type="checkbox" name="consent" value="ja" required>
+            <span>Ich möchte über Termine meiner gewählten Formate und den Newsletter von Azakï’s Table informiert werden und habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen. Abmeldung jederzeit möglich.</span>
+          </label>
+          <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn btn-dark" type="submit">Eintragen</button>
+          <p class="form-msg" role="status" aria-live="polite"></p>
+        </form>
+      </dialog>`);
+    const dlg = document.getElementById('waitlistDialog');
+    const form = dlg.querySelector('form');
+    const msg = form.querySelector('.form-msg');
+    const err = (t) => { msg.className = 'form-msg error'; msg.textContent = t; };
+    const open = (id) => {
+      form.classList.remove('done'); msg.className = 'form-msg'; msg.textContent = '';
+      form.querySelectorAll('input[name="formats"]').forEach((c) => { c.checked = c.dataset.id === id; });
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      setTimeout(() => form.elements.name.focus(), 50);
+    };
+    document.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-waitlist]');
+      if (b) { ev.preventDefault(); open(b.dataset.waitlist); }
+    });
+    dlg.querySelector('[data-wl-close]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (ev) => {
+      if (ev.target !== dlg) return;
+      const r = dlg.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) dlg.close();
+    });
+    form.addEventListener('input', (ev) => {
+      if (ev.target.name === 'email') ev.target.removeAttribute('aria-invalid');
+      if (ev.target.name === 'consent') form.querySelector('.consent').classList.remove('invalid');
+    });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      msg.className = 'form-msg'; msg.textContent = '';
+      if (form.elements._gotcha.value) return;
+      const email = form.elements.email;
+      const picked = [...form.querySelectorAll('input[name="formats"]:checked')].map((c) => c.value);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { email.setAttribute('aria-invalid', 'true'); email.focus(); return err('Bitte gib eine gültige E-Mail-Adresse ein.'); }
+      if (!picked.length) return err('Bitte wähle mindestens ein Format aus.');
+      if (!form.elements.consent.checked) { form.querySelector('.consent').classList.add('invalid'); return err('Bitte bestätige die Einwilligung, damit wir dir schreiben dürfen.'); }
+      if (!cfg.endpoint) return err('Die Warteliste ist noch nicht verbunden – bitte versuche es bald noch einmal.');
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.textContent = 'Wird gesendet …';
+      const data = new FormData();
+      data.set('name', form.elements.name.value.trim());
+      data.set('email', email.value.trim());
+      data.set('interests', picked.join(', '));
+      data.set('waitlist', picked.join(', '));
+      data.set('consent', 'ja');
+      data.set('source', 'warteliste');
+      data.set('signed_up_at', new Date().toISOString());
+      try {
+        if (cfg.mode === 'no-cors') await fetch(cfg.endpoint, { method: 'POST', mode: 'no-cors', body: data });
+        else { const res = await fetch(cfg.endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } }); if (!res.ok) throw new Error(res.status); }
+        const name = form.elements.name.value.trim();
+        form.classList.add('done');
+        msg.textContent = `Danke${name ? ', ' + name : ''}! Du stehst auf der Warteliste für ${picked.join(', ')}.`;
+      } catch (e2) {
+        err('Das hat leider nicht geklappt. Bitte versuche es noch einmal.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Eintragen';
+      }
+    });
+  }
+
   // Detailseite
   const detail = document.getElementById('eventDetail');
-  if (detail) {
+  const fmtDetail = detail && formats.find((x) => x.id === new URLSearchParams(location.search).get('id'));
+  if (fmtDetail) {
+    const f = fmtDetail;
+    document.title = `${f.title} – Azakï's Table`;
+    detail.innerHTML = `
+      <a class="back-link" href="events.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Alle Events</a>
+      <div class="evd-grid">
+        <div class="evd-main">
+          <figure class="evd-img${f.poster ? ' has-poster' : ''}">${media(f)}</figure>
+          <span class="eyebrow">${esc(f.type || 'Format')}</span>
+          <h1>${esc(f.title)}</h1>
+          ${(f.tags || []).length ? `<p class="evd-tags">${f.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
+          ${(f.description || []).map((p) => `<p class="serif evd-text">${esc(p)}</p>`).join('')}
+          ${(f.topics || []).length ? `<h2 class="evd-sub">Mögliche Themen</h2><ul class="evd-incl">${f.topics.map((i) => `<li>${icon.check}${esc(i)}</li>`).join('')}</ul>` : ''}
+          ${(f.includes || []).length ? `<h2 class="evd-sub">Das erwartet dich</h2><ul class="evd-incl">${f.includes.map((i) => `<li>${icon.check}${esc(i)}</li>`).join('')}</ul>` : ''}
+        </div>
+        <aside class="ticket" id="tickets">
+          <div class="ticket-price"><b>Termin folgt</b><span>Trag dich ein – die Formate mit den meisten Interessierten planen wir zuerst.</span></div>
+          <ul class="ticket-facts">
+            ${f.rhythm ? `<li>${icon.cal}<span>${esc(f.rhythm)}</span></li>` : ''}
+            ${f.priceHint ? `<li>${icon.ticket}<span>${esc(f.priceHint)}<small>voraussichtlicher Ticketpreis</small></span></li>` : ''}
+            <li>${icon.pin}<span>Bielefeld<small>Location wird mit dem Termin bekannt gegeben</small></span></li>
+          </ul>
+          <div class="ticket-actions">
+            <button class="btn btn-dark ticket-btn" data-waitlist="${esc(f.id)}">Auf die Warteliste</button>
+            <p class="ticket-note">Unverbindlich – du bekommst als Erste:r Bescheid, sobald es Termine und Tickets gibt.</p>
+          </div>
+        </aside>
+      </div>
+      <div class="ticket-bar"><div><b>${esc(f.title)}</b><span>Termin folgt</span></div><button class="btn btn-dark" data-waitlist="${esc(f.id)}">Warteliste</button></div>`;
+    const bar = detail.querySelector('.ticket-bar');
+    new IntersectionObserver(([en]) => bar.classList.toggle('hide', en.isIntersecting)).observe(detail.querySelector('.ticket'));
+  } else if (detail) {
     const id = new URLSearchParams(location.search).get('id');
     const e = all.find((x) => x.id === id);
     if (!e) {
